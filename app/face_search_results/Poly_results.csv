@@ -1,0 +1,3 @@
+person,image_name,distance,confidence,matched_reference
+Poly,IMG20231210202053.jpg,0.17281658707356518,79.87,reference.jpg
+Poly,IMG20231207220731.jpg,0.1825281137981155,77.53,reference.jpg

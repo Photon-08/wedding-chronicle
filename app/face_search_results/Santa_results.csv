@@ -1,0 +1,4 @@
+person,image_name,distance,confidence,matched_reference
+Santa,IMG20231210204905.jpg,0.14391894006242167,86.78,reference.jpg
+Santa,IMG20231210202053.jpg,0.15450409272239785,84.26,reference.jpg
+Santa,IMG20231207220731.jpg,0.2580589786662484,59.34,reference.jpg

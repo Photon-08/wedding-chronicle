@@ -6,11 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#f8f1e6">
 
-<title>Our Moments — Photo Memories</title>
+<title>Our Moments — Indranil & Shaiba</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
 
 <style>
@@ -23,15 +22,12 @@
     --red-dark: #722320;
     --gold: #b58a50;
     --line: rgba(87, 52, 39, .2);
-
     --serif: "Playfair Display", Georgia, serif;
     --sans: "DM Sans", Arial, sans-serif;
     --bengali: "Tiro Bangla", Georgia, serif;
 }
 
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
@@ -39,15 +35,11 @@ body {
     background: var(--paper);
     font-family: var(--sans);
     line-height: 1.65;
-
-    background-image:
-        radial-gradient(rgba(103,70,45,.08) .7px, transparent .7px);
+    background-image: radial-gradient(rgba(103,70,45,.08) .7px, transparent .7px);
     background-size: 8px 8px;
 }
 
-button {
-    font-family: inherit;
-}
+button, input { font-family: inherit; }
 
 .wrap {
     width: min(1050px, calc(100% - 36px));
@@ -83,17 +75,16 @@ button {
 /* Hero */
 
 .hero {
-    min-height: 310px;
+    min-height: 290px;
     display: grid;
     place-items: center;
     text-align: center;
-    padding: 65px 15px 45px;
+    padding: 55px 15px 35px;
     position: relative;
     overflow: hidden;
 }
 
-.hero::before,
-.hero::after {
+.hero::before, .hero::after {
     content: "";
     position: absolute;
     width: 190px;
@@ -106,17 +97,15 @@ button {
 .hero::before {
     left: -125px;
     top: 10%;
-    box-shadow:
-        0 0 0 15px rgba(158,48,45,.035),
-        0 0 0 30px rgba(158,48,45,.025);
+    box-shadow: 0 0 0 15px rgba(158,48,45,.035),
+                0 0 0 30px rgba(158,48,45,.025);
 }
 
 .hero::after {
     right: -125px;
     bottom: 0;
-    box-shadow:
-        0 0 0 15px rgba(158,48,45,.035),
-        0 0 0 30px rgba(158,48,45,.025);
+    box-shadow: 0 0 0 15px rgba(158,48,45,.035),
+                0 0 0 30px rgba(158,48,45,.025);
 }
 
 .eyebrow {
@@ -150,7 +139,7 @@ h1, h2, h3 {
 }
 
 .hero-sub {
-    max-width: 530px;
+    max-width: 550px;
     color: var(--muted);
     margin: 15px auto 0;
     font-size: .94rem;
@@ -162,10 +151,20 @@ h1, h2, h3 {
     margin: 18px 0;
 }
 
-/* Main workspace */
+/* Page sections */
 
-.workspace {
-    padding: 30px 0 85px;
+.workspace { padding: 25px 0 85px; }
+
+.page {
+    display: none;
+    animation: appear .35s ease;
+}
+
+.page.active { display: block; }
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 .section-heading {
@@ -184,9 +183,25 @@ h1, h2, h3 {
     margin: 0;
 }
 
-/* Main panel */
+.alpana-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+    color: var(--red);
+    max-width: 250px;
+    margin: 25px auto;
+}
 
-.classifier {
+.alpana-divider i {
+    height: 1px;
+    flex: 1;
+    background: var(--gold);
+}
+
+/* Main panels */
+
+.panel {
     max-width: 790px;
     margin: auto;
     padding: clamp(20px, 5vw, 42px);
@@ -195,7 +210,7 @@ h1, h2, h3 {
     position: relative;
 }
 
-.classifier::before {
+.panel::before {
     content: "";
     position: absolute;
     inset: 9px;
@@ -206,6 +221,73 @@ h1, h2, h3 {
 .panel-content {
     position: relative;
     z-index: 1;
+}
+
+/* Landing choices */
+
+.choice-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+    max-width: 790px;
+    margin: auto;
+}
+
+.choice-card {
+    min-height: 270px;
+    padding: 34px 26px;
+    border: 1px solid var(--gold);
+    background: rgba(255,255,255,.25);
+    text-align: center;
+    position: relative;
+    cursor: pointer;
+    transition: .25s ease;
+    color: var(--ink);
+}
+
+.choice-card::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(158,48,45,.13);
+    pointer-events: none;
+}
+
+.choice-card:hover {
+    background: var(--paper-deep);
+    transform: translateY(-4px);
+    border-color: var(--red);
+}
+
+.choice-symbol {
+    width: 65px;
+    height: 65px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin: 5px auto 20px;
+    color: var(--red);
+    font: 2rem var(--serif);
+}
+
+.choice-card h3 {
+    font-size: 1.55rem;
+    margin: 0 0 12px;
+    color: var(--red-dark);
+}
+
+.choice-card p {
+    color: var(--muted);
+    font-size: .82rem;
+    max-width: 260px;
+    margin: auto;
+}
+
+.choice-arrow {
+    color: var(--gold);
+    font-size: 1.2rem;
+    margin-top: 18px;
 }
 
 /* Upload area */
@@ -222,8 +304,7 @@ h1, h2, h3 {
     transition: .2s;
 }
 
-.upload-area:hover,
-.upload-area.dragover {
+.upload-area:hover, .upload-area.dragover {
     background: var(--paper-deep);
     border-color: var(--red);
 }
@@ -251,11 +332,9 @@ h1, h2, h3 {
     margin: 3px 0;
 }
 
-#fileInput {
-    display: none;
-}
+input[type="file"] { display: none; }
 
-/* Image preview */
+/* Preview */
 
 .preview-container {
     display: none;
@@ -271,7 +350,7 @@ h1, h2, h3 {
     max-width: 100%;
 }
 
-#preview {
+.preview-image {
     display: block;
     max-width: 100%;
     max-height: 340px;
@@ -283,6 +362,47 @@ h1, h2, h3 {
     font-size: .75rem;
     margin-top: 10px;
     overflow-wrap: anywhere;
+}
+
+/* Forms */
+
+.field-group { margin: 22px 0; }
+
+.field-group label {
+    display: block;
+    color: var(--red-dark);
+    font: 500 1.05rem var(--serif);
+    margin-bottom: 9px;
+}
+
+.text-input {
+    width: 100%;
+    padding: 14px 15px;
+    border: 1px solid rgba(158,48,45,.35);
+    background: rgba(248,241,230,.8);
+    color: var(--ink);
+    font-size: .9rem;
+    outline: none;
+    border-radius: 0;
+}
+
+.text-input:focus {
+    border-color: var(--red);
+    box-shadow: 0 0 0 2px rgba(158,48,45,.08);
+}
+
+.field-hint {
+    color: var(--muted);
+    font-size: .75rem;
+    margin-top: 7px;
+}
+
+.register-note {
+    text-align: center;
+    color: var(--muted);
+    font-size: .8rem;
+    margin: 20px auto 0;
+    max-width: 480px;
 }
 
 /* Buttons */
@@ -313,17 +433,25 @@ h1, h2, h3 {
     transform: none;
 }
 
-.predict-action {
+.btn-secondary {
+    background: transparent;
+    color: var(--red);
+}
+
+.btn-secondary:hover {
+    background: var(--paper-deep);
+    color: var(--red-dark);
+}
+
+.action-row {
     display: flex;
     justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
     margin-top: 25px;
 }
 
-#predictBtn {
-    min-width: 230px;
-}
-
-#status {
+#status, .message {
     text-align: center;
     color: var(--muted);
     font-size: .8rem;
@@ -331,25 +459,10 @@ h1, h2, h3 {
     min-height: 22px;
 }
 
-/* Decorative divider */
+.message.error { color: var(--red); }
+.message.success { color: #496b42; }
 
-.alpana-divider {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 13px;
-    color: var(--red);
-    max-width: 250px;
-    margin: 30px auto;
-}
-
-.alpana-divider i {
-    height: 1px;
-    flex: 1;
-    background: var(--gold);
-}
-
-/* Prediction result */
+/* Classifier results */
 
 #result {
     display: none;
@@ -378,13 +491,8 @@ h1, h2, h3 {
     font-size: .82rem;
 }
 
-.probabilities {
-    margin-top: 28px;
-}
-
-.probability-row {
-    margin-top: 16px;
-}
+.probabilities { margin-top: 28px; }
+.probability-row { margin-top: 16px; }
 
 .probability-label {
     display: flex;
@@ -406,48 +514,7 @@ h1, h2, h3 {
     transition: width .5s ease;
 }
 
-/* Footer */
-
-.footer {
-    border-top: 1px solid var(--line);
-    padding: 25px 0 35px;
-    text-align: center;
-    color: var(--muted);
-    font-size: .75rem;
-}
-
-.footer strong {
-    display: block;
-    color: var(--red);
-    font: 500 1.2rem var(--serif);
-    margin-bottom: 5px;
-}
-
-@media(max-width: 600px) {
-    .topbar {
-        gap: 10px;
-        flex-wrap: wrap;
-    }
-
-    .nav-label {
-        font-size: .62rem;
-    }
-
-    .hero {
-        min-height: 280px;
-    }
-
-    .classifier {
-        padding: 20px;
-    }
-
-    #result {
-        padding: 20px;
-    }
-}
-
-
-/* Grad-CAM explanation */
+/* Grad-CAM */
 
 .gradcam-section {
     margin-top: 32px;
@@ -484,14 +551,7 @@ h1, h2, h3 {
 .gradcam-gradient {
     height: 9px;
     border-radius: 20px;
-    background: linear-gradient(
-        to right,
-        #313695,
-        #74add1,
-        #ffffbf,
-        #f46d43,
-        #a50026
-    );
+    background: linear-gradient(to right, #313695, #74add1, #ffffbf, #f46d43, #a50026);
 }
 
 .gradcam-legend-labels {
@@ -512,87 +572,177 @@ h1, h2, h3 {
     text-align: center;
 }
 
+/* Retrieved photographs */
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 20px;
+    margin-top: 28px;
+}
+
+.gallery-item {
+    padding: 8px;
+    background: rgba(255,255,255,.35);
+    border: 1px solid var(--gold);
+}
+
+.gallery-item img {
+    display: block;
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    background: var(--paper-deep);
+}
+
+.gallery-caption {
+    color: var(--muted);
+    font-size: .73rem;
+    text-align: center;
+    padding: 9px 4px 3px;
+    overflow-wrap: anywhere;
+}
+
+.empty-gallery {
+    text-align: center;
+    padding: 35px 15px;
+    color: var(--muted);
+    border: 1px dashed rgba(158,48,45,.35);
+    margin-top: 25px;
+}
+
+/* Footer */
+
+.footer {
+    border-top: 1px solid var(--line);
+    padding: 25px 0 35px;
+    text-align: center;
+    color: var(--muted);
+    font-size: .75rem;
+}
+
+.footer strong {
+    display: block;
+    color: var(--red);
+    font: 500 1.2rem var(--serif);
+    margin-bottom: 5px;
+}
+
+@media(max-width: 650px) {
+    .topbar { gap: 10px; flex-wrap: wrap; }
+    .nav-label { font-size: .62rem; }
+    .hero { min-height: 270px; }
+    .choice-grid { grid-template-columns: 1fr; }
+    .choice-card { min-height: 230px; }
+    .panel { padding: 20px; }
+    #result { padding: 20px; }
+    .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .gallery-item img { height: 170px; }
+}
 </style>
 </head>
 
 <body>
 
 <header class="wrap topbar">
-    <a href="#" class="brand">শুভ বিবাহ · Our Moments</a>
+    <a href="#" class="brand" id="homeLink">শুভ বিবাহ · Our Moments</a>
     <span class="nav-label">A collection of memories</span>
 </header>
 
 <main>
 
-    <section class="hero wrap">
-        <div>
-            <p class="bengali">স্মৃতির অ্যালবাম</p>
+<section class="hero wrap">
+    <div>
+        <p class="bengali">স্মৃতির অ্যালবাম</p>
+        <div class="eyebrow">Every photograph has a story</div>
+        <h1>Our Moments</h1>
+        <div class="ornament">— ✳ — ✳ —</div>
+        <p class="hero-sub">
+            A little space for all the memories, faces and moments
+            that make our story special. Because some moments
+            deserve to be found again.
+        </p>
+    </div>
+</section>
 
-            <div class="eyebrow">
-                Every photograph has a story
-            </div>
+<section class="workspace wrap">
 
-            <h1>Our Moments</h1>
-
-            <div class="ornament">— ✳ — ✳ —</div>
-
-            <p class="hero-sub">
-                A little space for all the memories, faces and
-                moments that make our story special.
-                Upload a photograph and let our model find its place.
-            </p>
+    <!-- LANDING PAGE -->
+    <div class="page active" id="homePage">
+        <div class="section-heading">
+            <div class="eyebrow">দুটো পথ · One beautiful collection</div>
+            <h2>What would you like to do?</h2>
+            <p>Share a memory with us, or find the moments you are part of.</p>
         </div>
-    </section>
+
+        <div class="choice-grid">
+
+            <button class="choice-card" id="uploadChoice" type="button">
+                <div class="choice-symbol">+</div>
+                <h3>Upload your clicked photos</h3>
+                <p>
+                    Have some photographs from the celebrations?
+                    Share them with us and let our little AI helper
+                    find where they belong.
+                </p>
+                <div class="choice-arrow">Explore ↗</div>
+            </button>
+
+            <button class="choice-card" id="retrieveChoice" type="button">
+                <div class="choice-symbol">✧</div>
+                <h3>Get your photos</h3>
+                <p>
+                    Register once with a clear photograph of yourself.
+                    We will look through the collection and find
+                    the photographs that have you in them.
+                </p>
+                <div class="choice-arrow">Find my memories ↗</div>
+            </button>
+
+        </div>
+
+        <div class="alpana-divider">
+            <span>✳</span><i></i><span>❋</span><i></i><span>✳</span>
+        </div>
+
+        <p class="bengali" style="text-align:center;font-size:1.25rem;">
+            ছবি থাকুক, গল্পগুলো ফিরে আসুক।
+        </p>
+    </div>
 
 
-    <section class="workspace wrap">
+    <!-- UPLOAD / CLASSIFIER PAGE -->
+    <div class="page" id="uploadPage">
 
         <div class="section-heading">
-            <div class="eyebrow">A little help from AI</div>
+            <div class="eyebrow">Share a little memory</div>
             <h2>Where does this memory belong?</h2>
-            <p>
-                Choose a photograph to discover who is in it.
-            </p>
+            <p>Choose a photograph to discover who is in it.</p>
         </div>
 
-        <div class="classifier">
-
+        <div class="panel">
             <div class="panel-content">
 
                 <div class="upload-area" id="dropArea">
-
                     <div>
                         <div class="upload-symbol">+</div>
-
                         <h3>Choose a photograph</h3>
-
-                        <p>
-                            Drag and drop your image here,
-                            or click to browse.
-                        </p>
-
+                        <p>Drag and drop your image here, or click to browse.</p>
                         <p>JPG · PNG · WEBP</p>
                     </div>
-
                 </div>
 
-                <input
-                    type="file"
-                    id="fileInput"
-                    accept="image/jpeg,image/png,image/webp"
-                >
+                <input type="file" id="fileInput"
+                       accept="image/jpeg,image/png,image/webp">
 
                 <div class="preview-container" id="previewContainer">
-
                     <div class="preview-frame">
-                        <img id="preview" alt="Selected photograph">
+                        <img class="preview-image" id="preview" alt="Selected photograph">
                     </div>
-
                     <p class="file-name" id="fileName"></p>
-
                 </div>
 
-                <div class="predict-action">
+                <div class="action-row">
                     <button class="btn" id="predictBtn" disabled>
                         Analyse photograph ↗
                     </button>
@@ -600,12 +750,9 @@ h1, h2, h3 {
 
                 <p id="status" role="status" aria-live="polite"></p>
 
-
                 <div id="result">
 
-                    <div class="eyebrow">
-                        A little discovery
-                    </div>
+                    <div class="eyebrow">A little discovery</div>
 
                     <div class="alpana-divider">
                         <span>✳</span><i></i><span>❋</span><i></i><span>✳</span>
@@ -616,68 +763,262 @@ h1, h2, h3 {
                     </p>
 
                     <div class="prediction" id="prediction"></div>
-
                     <p class="confidence" id="confidence"></p>
 
                     <div class="probabilities">
-
-                        <p class="result-heading">
-                            What the model sees
-                        </p>
-
+                        <p class="result-heading">What the model sees</p>
                         <div id="probabilityList"></div>
 
-                    <div class="gradcam-section" id="gradcamSection" style="display: none;">
-                        <p class="result-heading">Model attention · Grad-CAM</p>
-                        <h3 style="font-size: 1.45rem; margin: 8px 0 0;">
-                            Where did the model look?
-                        </h3>
-                        <p class="gradcam-intro">
-                            This heatmap highlights image regions that positively
-                            contributed to the predicted class.
-                        </p>
+                        <div class="gradcam-section" id="gradcamSection" style="display:none;">
+                            <p class="result-heading">Model attention · Grad-CAM</p>
+                            <h3 style="font-size:1.45rem;margin:8px 0 0;">
+                                Where did the model look?
+                            </h3>
+                            <p class="gradcam-intro">
+                                This heatmap highlights image regions that positively
+                                contributed to the predicted class.
+                            </p>
 
-                        <div class="gradcam-frame">
-                            <img id="gradcamImage" alt="Grad-CAM heatmap overlay">
-                        </div>
-
-                        <div class="gradcam-legend">
-                            <div class="gradcam-gradient"></div>
-                            <div class="gradcam-legend-labels">
-                                <span>Lower contribution</span>
-                                <span>Higher contribution</span>
+                            <div class="gradcam-frame">
+                                <img id="gradcamImage" alt="Grad-CAM heatmap overlay">
                             </div>
+
+                            <div class="gradcam-legend">
+                                <div class="gradcam-gradient"></div>
+                                <div class="gradcam-legend-labels">
+                                    <span>Lower contribution</span>
+                                    <span>Higher contribution</span>
+                                </div>
+                            </div>
+
+                            <p class="gradcam-note">
+                                Grad-CAM is an approximate visualization of the model's
+                                class-specific evidence. It does not prove that the model
+                                has recognized a person's identity.
+                            </p>
                         </div>
-
-                        <p class="gradcam-note">
-                            Grad-CAM is an approximate visualization of the model's
-                            class-specific evidence. It does not prove that the model
-                            has recognized a person's identity.
-                        </p>
                     </div>
+                </div>
 
-                    </div>
-
+                <div class="action-row">
+                    <button class="btn btn-secondary back-home" type="button">
+                        ← Back to home
+                    </button>
                 </div>
 
             </div>
+        </div>
+    </div>
 
+
+    <!-- REGISTRATION PAGE -->
+    <div class="page" id="registerPage">
+
+        <div class="section-heading">
+            <div class="eyebrow">Your memories, waiting to be found</div>
+            <h2>Let's find your photographs</h2>
+            <p>First, let us know who you are.</p>
         </div>
 
-    </section>
+        <div class="panel">
+            <div class="panel-content">
 
+                <div style="text-align:center;margin-bottom:25px;">
+                    <p class="bengali" style="font-size:1.45rem;margin:0 0 8px;">
+                        তোমার ছবিগুলো খুঁজে দিই?
+                    </p>
+                    <p style="color:var(--muted);font-size:.82rem;margin:0;">
+                        Register once. We will use this photograph as a reference
+                        to find you in the wedding album.
+                    </p>
+                </div>
+
+                <form id="registerForm">
+
+                    <div class="field-group">
+                        <label for="personName">Your name</label>
+                        <input class="text-input" type="text" id="personName"
+                               name="name" placeholder="Enter your name"
+                               maxlength="60" required>
+                    </div>
+
+                    <div class="field-group">
+                        <label>Your reference photograph</label>
+
+                        <div class="upload-area" id="registerDropArea">
+                            <div>
+                                <div class="upload-symbol">✧</div>
+                                <h3>Choose a clear photograph of yourself</h3>
+                                <p>Please upload an image where only you are present.</p>
+                                <p>JPG · PNG · WEBP</p>
+                            </div>
+                        </div>
+
+                        <input type="file" id="registerFile"
+                               accept="image/jpeg,image/png,image/webp" required>
+
+                        <div class="preview-container" id="registerPreviewContainer">
+                            <div class="preview-frame">
+                                <img class="preview-image" id="registerPreview"
+                                     alt="Your reference photograph">
+                            </div>
+                            <p class="file-name" id="registerFileName"></p>
+                        </div>
+
+                        <p class="field-hint">
+                            A front-facing, well-lit photograph with your face clearly
+                            visible works best. Avoid group photographs.
+                        </p>
+                    </div>
+
+                    <div class="action-row">
+                        <button class="btn" id="registerBtn" type="submit">
+                            Register me ↗
+                        </button>
+                    </div>
+
+                    <p class="register-note">
+                        Your reference photograph is used to search the wedding
+                        photo collection. Registration is intended to happen only once.
+                    </p>
+
+                    <p class="message" id="registerStatus" role="status"
+                       aria-live="polite"></p>
+
+                </form>
+
+                <div id="registeredActions" style="display:none;text-align:center;">
+                    <div class="alpana-divider">
+                        <span>✳</span><i></i><span>❋</span><i></i><span>✳</span>
+                    </div>
+
+                    <p class="bengali" style="font-size:1.35rem;">
+                        হয়ে গেছে!
+                    </p>
+                    <p style="color:var(--muted);font-size:.85rem;">
+                        Your registration is complete. Ready to find your photographs?
+                    </p>
+
+                    <button class="btn" id="retrieveBtn" type="button">
+                        Retrieve my photos ↗
+                    </button>
+                </div>
+
+                <div class="action-row">
+                    <button class="btn btn-secondary back-home" type="button">
+                        ← Back to home
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+    <!-- RETRIEVAL RESULTS PAGE -->
+    <div class="page" id="resultsPage">
+
+        <div class="section-heading">
+            <div class="eyebrow">A little piece of the celebration</div>
+            <h2 id="galleryHeading">Your photographs</h2>
+            <p id="gallerySubheading">
+                Looking through the collection for your moments.
+            </p>
+        </div>
+
+        <div class="panel">
+            <div class="panel-content">
+
+                <div style="text-align:center;">
+                    <p class="bengali" style="font-size:1.4rem;margin:0;">
+                        এই মুহূর্তগুলো তোমারও।
+                    </p>
+                    <p id="retrieveStatus" class="message" role="status"
+                       aria-live="polite"></p>
+                </div>
+
+                <div id="galleryGrid" class="gallery-grid"></div>
+
+                <div id="emptyGallery" class="empty-gallery" style="display:none;">
+                    <p class="bengali" style="font-size:1.3rem;">
+                        এখনও কিছু খুঁজে পাওয়া যায়নি।
+                    </p>
+                    <p>
+                        We couldn't find matching photographs in the collection.
+                        Try again when more photographs have been uploaded.
+                    </p>
+                </div>
+
+                <div class="action-row">
+                    <button class="btn btn-secondary back-home" type="button">
+                        ← Back to home
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</section>
 </main>
-
 
 <footer class="footer">
     <div class="wrap">
-        <strong>Indranil & Shaibalini</strong>
+        <strong>Indranil & Shaiba</strong>
         Made with love, a little alpana, and a lot of memories.
     </div>
 </footer>
 
 
 <script>
+// --------------------------------------------------
+// Navigation
+// --------------------------------------------------
+
+const pages = document.querySelectorAll(".page");
+
+function showPage(pageId) {
+    pages.forEach(page => page.classList.remove("active"));
+    document.getElementById(pageId).classList.add("active");
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.getElementById("homeLink").addEventListener("click", event => {
+    event.preventDefault();
+    showPage("homePage");
+});
+
+document.getElementById("uploadChoice").addEventListener("click", () => {
+    showPage("uploadPage");
+});
+
+document.getElementById("retrieveChoice").addEventListener("click", () => {
+    showPage("registerPage");
+});
+
+document.querySelectorAll(".back-home").forEach(button => {
+    button.addEventListener("click", () => showPage("homePage"));
+});
+
+
+// --------------------------------------------------
+// Shared helpers
+// --------------------------------------------------
+
+function setMessage(element, message, type = "") {
+    element.textContent = message;
+    element.className = "message " + type;
+}
+
+function validateImage(file) {
+    return file && ["image/jpeg", "image/png", "image/webp"].includes(file.type);
+}
+
+
+// --------------------------------------------------
+// Existing classifier flow — unchanged API
+// --------------------------------------------------
 
 const fileInput = document.getElementById("fileInput");
 const dropArea = document.getElementById("dropArea");
@@ -692,21 +1033,13 @@ const gradcamImage = document.getElementById("gradcamImage");
 let selectedFile = null;
 let previewURL = null;
 
+dropArea.addEventListener("click", () => fileInput.click());
 
-// File picker
-
-dropArea.addEventListener("click", () => {
-    fileInput.click();
+fileInput.addEventListener("change", event => {
+    handleClassifierFile(event.target.files[0]);
 });
 
-fileInput.addEventListener("change", (event) => {
-    handleFile(event.target.files[0]);
-});
-
-
-// Drag and drop
-
-dropArea.addEventListener("dragover", (event) => {
+dropArea.addEventListener("dragover", event => {
     event.preventDefault();
     dropArea.classList.add("dragover");
 });
@@ -715,57 +1048,37 @@ dropArea.addEventListener("dragleave", () => {
     dropArea.classList.remove("dragover");
 });
 
-dropArea.addEventListener("drop", (event) => {
+dropArea.addEventListener("drop", event => {
     event.preventDefault();
     dropArea.classList.remove("dragover");
-
-    handleFile(event.dataTransfer.files[0]);
+    handleClassifierFile(event.dataTransfer.files[0]);
 });
 
-
-// Image preview
-
-function handleFile(file) {
-
+function handleClassifierFile(file) {
     if (!file) return;
 
-    const allowedTypes = [
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    ];
-
-    if (!allowedTypes.includes(file.type)) {
+    if (!validateImage(file)) {
         status.textContent = "Please select a JPG, PNG or WEBP image.";
         return;
     }
 
-    if (previewURL) {
-        URL.revokeObjectURL(previewURL);
-    }
+    if (previewURL) URL.revokeObjectURL(previewURL);
 
     selectedFile = file;
     previewURL = URL.createObjectURL(file);
-
     preview.src = previewURL;
 
     previewContainer.style.display = "block";
-
     document.getElementById("fileName").textContent = file.name;
 
     predictBtn.disabled = false;
-
     result.style.display = "none";
     gradcamSection.style.display = "none";
     gradcamImage.removeAttribute("src");
     status.textContent = "";
 }
 
-
-// Prediction request
-
 predictBtn.addEventListener("click", async () => {
-
     if (!selectedFile) return;
 
     const formData = new FormData();
@@ -773,12 +1086,10 @@ predictBtn.addEventListener("click", async () => {
 
     predictBtn.disabled = true;
     predictBtn.textContent = "Finding your memory...";
-
     status.textContent = "Analysing photograph...";
     result.style.display = "none";
 
     try {
-
         const response = await fetch("/predict", {
             method: "POST",
             body: formData
@@ -796,14 +1107,10 @@ predictBtn.addEventListener("click", async () => {
         document.getElementById("confidence").textContent =
             `Model confidence: ${data.confidence}%`;
 
-        const probabilityList =
-            document.getElementById("probabilityList");
-
+        const probabilityList = document.getElementById("probabilityList");
         probabilityList.replaceChildren();
 
-        for (const [label, probability] of
-            Object.entries(data.probabilities)) {
-
+        for (const [label, probability] of Object.entries(data.probabilities)) {
             const row = document.createElement("div");
             row.className = "probability-row";
 
@@ -827,7 +1134,6 @@ predictBtn.addEventListener("click", async () => {
 
             bar.appendChild(fill);
             row.append(labelRow, bar);
-
             probabilityList.appendChild(row);
         }
 
@@ -841,23 +1147,205 @@ predictBtn.addEventListener("click", async () => {
         result.style.display = "block";
         status.textContent = "";
 
-        result.scrollIntoView({
-            behavior: "smooth",
-            block: "nearest"
+        result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+    } catch (error) {
+        status.textContent = error.message;
+    } finally {
+        predictBtn.disabled = false;
+        predictBtn.textContent = "Analyse photograph ↗";
+    }
+});
+
+
+// --------------------------------------------------
+// Face registration
+// --------------------------------------------------
+
+const registerForm = document.getElementById("registerForm");
+const registerDropArea = document.getElementById("registerDropArea");
+const registerFile = document.getElementById("registerFile");
+const registerPreview = document.getElementById("registerPreview");
+const registerPreviewContainer = document.getElementById("registerPreviewContainer");
+const registerStatus = document.getElementById("registerStatus");
+const registerBtn = document.getElementById("registerBtn");
+const registeredActions = document.getElementById("registeredActions");
+
+let referenceFile = null;
+let referencePreviewURL = null;
+let registeredPerson = null;
+
+registerDropArea.addEventListener("click", () => registerFile.click());
+
+registerFile.addEventListener("change", event => {
+    handleReferenceFile(event.target.files[0]);
+});
+
+registerDropArea.addEventListener("dragover", event => {
+    event.preventDefault();
+    registerDropArea.classList.add("dragover");
+});
+
+registerDropArea.addEventListener("dragleave", () => {
+    registerDropArea.classList.remove("dragover");
+});
+
+registerDropArea.addEventListener("drop", event => {
+    event.preventDefault();
+    registerDropArea.classList.remove("dragover");
+    handleReferenceFile(event.dataTransfer.files[0]);
+});
+
+function handleReferenceFile(file) {
+    if (!file) return;
+
+    if (!validateImage(file)) {
+        setMessage(registerStatus, "Please select a JPG, PNG or WEBP image.", "error");
+        return;
+    }
+
+    if (referencePreviewURL) URL.revokeObjectURL(referencePreviewURL);
+
+    referenceFile = file;
+    referencePreviewURL = URL.createObjectURL(file);
+    registerPreview.src = referencePreviewURL;
+
+    registerPreviewContainer.style.display = "block";
+    document.getElementById("registerFileName").textContent = file.name;
+    registerStatus.textContent = "";
+}
+
+registerForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const name = document.getElementById("personName").value.trim();
+
+    if (!name || !referenceFile) {
+        setMessage(registerStatus, "Please enter your name and choose a reference photograph.", "error");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("name", name);
+    formData.append("file", referenceFile);
+
+    registerBtn.disabled = true;
+    registerBtn.textContent = "Registering...";
+    setMessage(registerStatus, "Creating your personal photo profile...");
+
+    try {
+        const response = await fetch("/register", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Registration failed.");
+        }
+
+        registeredPerson = name;
+
+        setMessage(
+            registerStatus,
+            data.message || "Your registration is complete.",
+            "success"
+        );
+
+        registeredActions.style.display = "block";
+        registerForm.querySelectorAll("input, button").forEach(el => {
+            el.disabled = true;
         });
 
     } catch (error) {
-
-        status.textContent = error.message;
-
+        setMessage(registerStatus, error.message, "error");
     } finally {
-
-        predictBtn.disabled = false;
-        predictBtn.textContent = "Analyse photograph ↗";
-
+        registerBtn.textContent = "Register me ↗";
+        if (!registeredPerson) registerBtn.disabled = false;
     }
-
 });
+
+
+// --------------------------------------------------
+// Retrieve photographs
+// --------------------------------------------------
+
+document.getElementById("retrieveBtn").addEventListener("click", retrievePhotos);
+
+
+async function retrievePhotos() {
+    if (!registeredPerson) return;
+
+    showPage("resultsPage");
+
+    const retrieveStatus = document.getElementById("retrieveStatus");
+    const galleryGrid = document.getElementById("galleryGrid");
+    const emptyGallery = document.getElementById("emptyGallery");
+
+    galleryGrid.replaceChildren();
+    emptyGallery.style.display = "none";
+
+    document.getElementById("galleryHeading").textContent =
+        `Photographs of ${registeredPerson}`;
+
+    document.getElementById("gallerySubheading").textContent =
+        "Looking through the collection for your moments.";
+
+    setMessage(retrieveStatus, "Searching the wedding album...");
+
+    try {
+        // Backend expects POST /retrieve with form field "person".
+        const formData = new FormData();
+        formData.append("person", registeredPerson);
+
+        const response = await fetch("/retrieve", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Could not retrieve photographs.");
+        }
+
+        const images = data.images || [];
+
+        if (images.length === 0) {
+            setMessage(retrieveStatus, "");
+            emptyGallery.style.display = "block";
+            return;
+        }
+
+        images.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "gallery-item";
+
+            const img = document.createElement("img");
+            img.src = item.url;
+            img.alt = `A wedding memory featuring ${registeredPerson}`;
+            img.loading = "lazy";
+
+            const caption = document.createElement("div");
+            caption.className = "gallery-caption";
+            caption.textContent = item.filename;
+
+            card.append(img, caption);
+            galleryGrid.appendChild(card);
+        });
+
+        setMessage(
+            retrieveStatus,
+            `${data.count} photograph(s) found.`,
+            "success"
+        );
+
+    } catch (error) {
+        setMessage(retrieveStatus, error.message, "error");
+    }
+}
+
 
 </script>
 

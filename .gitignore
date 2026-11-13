@@ -8,6 +8,7 @@
 *.heif
 *.mp4
 
+
 # Environment and Python
 .env
 __pycache__/
@@ -18,3 +19,7 @@ venv/
 # IDE and OS
 .vscode/
 .DS_Store
+
+.json
+.csv
+
