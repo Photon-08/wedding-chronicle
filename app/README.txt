@@ -27,3 +27,8 @@ uvicorn app:app --reload
 ```
 
 Then open http://127.0.0.1:8000
+
+
+To start the posgress server in local:
+brew services start postgresql@18
+brew services stop postgresql@18

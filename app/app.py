@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import quote
-
+import os
 import torch
 import torch.nn.functional as F
 from PIL import Image, ImageOps, UnidentifiedImageError
@@ -22,7 +22,7 @@ from gradcam import generate_gradcam
 # --------------------------------------------------
 
 BASE_DIR = Path(__file__).resolve().parent
-CHECKPOINT_PATH = BASE_DIR / "checkpoints" / "model.pth"
+CHECKPOINT_PATH = BASE_DIR / "checkpoints" / "best_model.pth"
 INDEX_PATH = BASE_DIR / "index.html"
 
 UPLOADED_PHOTOS_DIR = BASE_DIR / "uploaded_photos"
@@ -191,8 +191,17 @@ async def predict(file: UploadFile = File(...)):
             for i in range(len(CLASS_NAMES))
         }
 
+        predicted_class = CLASS_NAMES[predicted_idx]
+        cwd = os.getcwd()
+        folder_path = os.path.join(cwd, f"predicted_images/{predicted_class}")
+        save_path = os.path.join(folder_path, predicted_class + ".jpg")
+
+        os.makedirs(folder_path, exist_ok=True)
+        image.save(save_path, format="JPEG", quality=100, optimize=True)
+
+
         return {
-            "predicted_class": CLASS_NAMES[predicted_idx],
+            "predicted_class": predicted_class,
             "confidence": round(float(confidence.item()) * 100, 2),
             "probabilities": probability_dict,
             "gradcam": f"data:image/png;base64,{gradcam_base64}"

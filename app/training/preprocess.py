@@ -10,13 +10,13 @@ resnet_18_preprocess = transforms.Compose([
 
 # Load training dataset
 train_dataset = datasets.ImageFolder(
-    root="/Users/indranilbhattacharyya/Documents/photo-album-project/app/photo app_split/Train",
+    root="/Users/indranilbhattacharyya/Documents/photo-album-project/app/data/Train",
     transform=resnet_18_preprocess
 )
 
 # Load testing dataset
 test_dataset = datasets.ImageFolder(
-    root="/Users/indranilbhattacharyya/Documents/photo-album-project/app/photo app_split/Test",
+    root="/Users/indranilbhattacharyya/Documents/photo-album-project/app/data/Test",
     transform=resnet_18_preprocess
 )
 
