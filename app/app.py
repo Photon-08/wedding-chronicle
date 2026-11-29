@@ -1,5 +1,6 @@
 import csv
 import io
+import logging
 import re
 import subprocess
 import sys
@@ -16,11 +17,25 @@ from torchvision import transforms
 from training.models.baseline import BaselineModel
 from gradcam import generate_gradcam
 
+from uuid import uuid4
+
+from storage import storage_backend
+
+from config import (
+    BASE_DIR,
+    CHECKPOINT_PATH,
+    UPLOADED_PHOTOS_PREFIX,
+    REGISTERED_PEOPLE_PREFIX,
+    MAX_UPLOAD_SIZE
+)
+import mimetypes
+from fastapi.responses import Response
+from google.api_core.exceptions import PreconditionFailed
 
 # --------------------------------------------------
 # Configuration
 # --------------------------------------------------
-
+logger = logging.getLogger(__name__)
 BASE_DIR = Path(__file__).resolve().parent
 CHECKPOINT_PATH = BASE_DIR / "checkpoints" / "best_model.pth"
 INDEX_PATH = BASE_DIR / "index.html"
@@ -192,12 +207,29 @@ async def predict(file: UploadFile = File(...)):
         }
 
         predicted_class = CLASS_NAMES[predicted_idx]
-        cwd = os.getcwd()
-        folder_path = os.path.join(cwd, f"predicted_images/{predicted_class}")
-        save_path = os.path.join(folder_path, predicted_class + ".jpg")
 
-        os.makedirs(folder_path, exist_ok=True)
-        image.save(save_path, format="JPEG", quality=100, optimize=True)
+        filename = f"{uuid4().hex}.jpg"
+
+        object_key = (
+            f"uploaded_photos/predicted_images/"
+            f"{predicted_class}/{filename}"
+        )
+
+        buffer = io.BytesIO()
+
+        image.save(
+            buffer,
+            format="JPEG",
+            quality=95,
+            optimize=True
+        )
+
+        storage_backend.upload(
+            key=object_key,
+            data=buffer.getvalue(),
+            content_type="image/jpeg",
+            create_only=True
+        )
 
 
         return {
@@ -219,45 +251,131 @@ async def predict(file: UploadFile = File(...)):
         )
 
 
+
 @app.post("/register")
-async def register_person(
+def register_person(
     name: str = Form(...),
     file: UploadFile = File(...)
 ):
     """
-    Save one reference photograph under registered_people/<name>/.
-    A person can only register once; existing registrations are not overwritten.
+    Register a person's reference photograph.
+
+    Local:
+        registered_people/<name>/reference.jpg
+
+    GCS:
+        gs://BUCKET/registered_people/<name>/reference.jpg
     """
+
     clean_name = validate_person_name(name)
 
+    # Validate content type
     if file.content_type not in ALLOWED_CONTENT_TYPES:
+
         raise HTTPException(
             status_code=400,
             detail="Please upload a JPG, PNG or WEBP photograph."
         )
 
-    person_dir = REGISTERED_PEOPLE_DIR / clean_name
-    reference_path = person_dir / "reference.jpg"
-
-    if person_dir.exists() and any(person_dir.iterdir()):
-        raise HTTPException(
-            status_code=409,
-            detail="This name is already registered. Use the returning-user option to retrieve your photos."
-        )
+    object_key = (
+        f"registered_people/{clean_name}/reference.jpg"
+    )
 
     try:
-        image_bytes = await file.read()
-        image = Image.open(io.BytesIO(image_bytes))
-        image = ImageOps.exif_transpose(image).convert("RGB")
 
-        # Create the person's folder only after the uploaded image is validated.
-        person_dir.mkdir(parents=True, exist_ok=True)
-        image.save(reference_path, format="JPEG", quality=95, optimize=True)
+        # Check existing registration
+        if storage_backend.list_files(
+            f"registered_people/{clean_name}"
+        ):
 
-    except (UnidentifiedImageError, OSError):
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    "This name is already registered. "
+                    "Use the returning-user option "
+                    "to retrieve your photos."
+                )
+            )
+
+        # Read uploaded photograph
+        image_bytes = file.file.read(
+            MAX_UPLOAD_SIZE + 1
+        )
+
+        if len(image_bytes) > MAX_UPLOAD_SIZE:
+
+            raise HTTPException(
+                status_code=413,
+                detail="The uploaded photograph is too large."
+            )
+
+        if not image_bytes:
+
+            raise HTTPException(
+                status_code=400,
+                detail="The uploaded photograph is empty."
+            )
+
+        # Validate and preprocess photograph
+        with Image.open(io.BytesIO(image_bytes)) as source:
+
+            if source.width * source.height > 40_000_000:
+
+                raise HTTPException(
+                    status_code=413,
+                    detail="Image dimensions are too large."
+                )
+
+            image = ImageOps.exif_transpose(
+                source
+            ).convert("RGB")
+
+        # Convert photograph to JPEG in memory
+        buffer = io.BytesIO()
+
+        image.save(
+            buffer,
+            format="JPEG",
+            quality=95,
+            optimize=True
+        )
+
+        # Save using the configured storage backend
+        storage_backend.upload(
+            key=object_key,
+            data=buffer.getvalue(),
+            content_type="image/jpeg",
+            create_only=True
+        )
+
+    except HTTPException:
+
+        raise
+
+    except (PreconditionFailed, FileExistsError):
+
+        raise HTTPException(
+            status_code=409,
+            detail="This name is already registered."
+        )
+
+    except (
+        UnidentifiedImageError,
+        Image.DecompressionBombError
+    ):
+
         raise HTTPException(
             status_code=400,
-            detail="The uploaded file could not be read as an image."
+            detail="The uploaded file is not a valid photograph."
+        )
+
+    except Exception:
+
+        logger.exception("Registration failed")
+
+        raise HTTPException(
+            status_code=500,
+            detail="Registration failed. Please try again."
         )
 
     return {
@@ -267,104 +385,169 @@ async def register_person(
     }
 
 
-@app.post("/retrieve")
-async def retrieve_person_photos(person: str = Form(...)):
-    """
-    Run the existing face_search.py search command and return matching gallery
-    photographs. The gallery must already have been indexed using face_search.py.
-    """
-    clean_name = validate_person_name(person)
-    person_dir = REGISTERED_PEOPLE_DIR / clean_name
 
-    if not person_dir.is_dir() or not any(person_dir.glob("*")):
+
+@app.post("/retrieve")
+def retrieve_person_photos(
+    person: str = Form(...)
+):
+    """
+    Search for photographs belonging to a
+    registered person.
+
+    Face search runs on demand using DeepFace
+    and PostgreSQL with pgvector.
+
+    Photographs may be stored locally or in GCS.
+    """
+
+    clean_name = validate_person_name(person)
+
+    try:
+
+        # Check whether the person is registered
+        reference_files = storage_backend.list_files(
+            f"registered_people/{clean_name}"
+        )
+
+        if not reference_files:
+
+            raise HTTPException(
+                status_code=404,
+                detail=(
+                    "We could not find a registration "
+                    "for that name. "
+                    "Please register your face first."
+                )
+            )
+
+        # Import lazily so DeepFace does not need
+        # to initialize during FastAPI startup.
+        from face_search import search_person
+
+        # Execute face search directly
+        rows = search_person(
+            person_name=clean_name,
+            top_k=100,
+            save_csv=False
+        )
+
+        images = []
+
+        for row in rows:
+
+            image_name = row.get("image_name")
+
+            if not isinstance(image_name, str):
+
+                continue
+
+            image_name = image_name.strip()
+
+            if not image_name:
+
+                continue
+
+            # Validate the stored relative image path
+            relative_path = PurePosixPath(image_name)
+
+            if (
+                relative_path.is_absolute()
+                or ".." in relative_path.parts
+                or "\\" in image_name
+            ):
+
+                continue
+
+            # Construct persistent storage key
+            object_key = (
+                f"uploaded_photos/{image_name}"
+            )
+
+            # Ignore stale database records
+            # whose photographs no longer exist.
+            if not storage_backend.exists(object_key):
+
+                continue
+
+            images.append({
+
+                "filename": relative_path.name,
+
+                "image_name": image_name,
+
+                "url": (
+                    "/gallery/"
+                    + quote(image_name, safe="/")
+                ),
+
+                "distance": row.get("distance"),
+
+                "confidence": row.get("confidence")
+            })
+
+        return {
+            "person": clean_name,
+            "count": len(images),
+            "images": images
+        }
+
+    except HTTPException:
+
+        raise
+
+    except FileNotFoundError:
+
         raise HTTPException(
             status_code=404,
-            detail="We could not find a registration for that name. Please register your face first."
+            detail="Reference photograph not found."
         )
 
-    if not FACE_SEARCH_SCRIPT.is_file():
+    except Exception:
+
+        logger.exception("Face retrieval failed")
+
         raise HTTPException(
             status_code=500,
-            detail="face_search.py was not found beside app.py."
+            detail=(
+                "Photo retrieval failed. "
+                "Please try again."
+            )
         )
 
-    FACE_SEARCH_RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    csv_path = FACE_SEARCH_RESULTS_DIR / f"{clean_name}_results.csv"
-
-    # Prevent accidentally returning a stale result file if the search fails.
-    if csv_path.exists():
-        csv_path.unlink()
-
-    try:
-        completed = subprocess.run(
-            [
-                sys.executable,
-                str(FACE_SEARCH_SCRIPT),
-                "search",
-                "--person",
-                clean_name
-            ],
-            cwd=BASE_DIR,
-            capture_output=True,
-            text=True,
-            timeout=300,
-            check=False
-        )
-    except subprocess.TimeoutExpired:
-        raise HTTPException(
-            status_code=504,
-            detail="The photo search took too long. Please try again."
-        )
-
-    if completed.returncode != 0:
-        detail = (completed.stderr or completed.stdout or "Face search failed.").strip()
-        raise HTTPException(status_code=500, detail=detail[-1500:])
-
-    if not csv_path.is_file():
-        raise HTTPException(
-            status_code=500,
-            detail="Face search completed but did not produce its results CSV."
-        )
-
-    images = []
-    try:
-        with csv_path.open("r", newline="", encoding="utf-8-sig") as csv_file:
-            reader = csv.DictReader(csv_file)
-
-            for row in reader:
-                image_name = (row.get("image_name") or "").strip()
-                if not image_name:
-                    continue
-
-                try:
-                    image_path = safe_gallery_path(image_name)
-                except HTTPException:
-                    # Ignore entries whose files are no longer in the gallery.
-                    continue
-
-                images.append({
-                    "filename": image_path.name,
-                    "image_name": image_name,
-                    "url": "/gallery/" + quote(image_name, safe="/"),
-                    "distance": row.get("distance"),
-                    "confidence": row.get("confidence")
-                })
-
-    except (OSError, csv.Error) as exc:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Could not read face-search results: {exc}"
-        )
-
-    return {
-        "person": clean_name,
-        "count": len(images),
-        "images": images
-    }
 
 
 @app.get("/gallery/{image_path:path}")
 def get_gallery_image(image_path: str):
-    """Serve only files located inside uploaded_photos."""
-    image_file = safe_gallery_path(image_path)
-    return FileResponse(image_file)
+
+    object_key = f"uploaded_photos/{image_path}"
+
+    try:
+
+        if not storage_backend.exists(object_key):
+
+            raise HTTPException(
+                status_code=404,
+                detail="Photograph not found."
+            )
+
+        image_bytes = storage_backend.download(
+            object_key
+        )
+
+    except ValueError:
+
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid image path."
+        )
+
+    media_type = (
+        mimetypes.guess_type(image_path)[0]
+        or "application/octet-stream"
+    )
+
+    return Response(
+        content=image_bytes,
+        media_type=media_type
+    )
